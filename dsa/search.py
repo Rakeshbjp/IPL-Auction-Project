@@ -61,3 +61,61 @@ def filter_players_by_role(players: List[Dict[str, Any]], role: str) -> List[Dic
             filtered.append(player)
 
     return filtered
+
+
+def binary_search_price_range(
+    sorted_players_asc: List[Dict[str, Any]],
+    min_price: float,
+    max_price: float,
+) -> List[Dict[str, Any]]:
+    """
+    Finds all players within [min_price, max_price] using O(log n) Binary Search
+    bounds on an ascending base_price-sorted player list.
+    """
+    n = len(sorted_players_asc)
+    if n == 0 or min_price > max_price:
+        return []
+
+    # Lower bound: first index where base_price >= min_price
+    lo, hi = 0, n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if float(sorted_players_asc[mid].get("base_price", 0.0)) < min_price:
+            lo = mid + 1
+        else:
+            hi = mid
+    left_idx = lo
+
+    # Upper bound: first index where base_price > max_price
+    lo, hi = left_idx, n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if float(sorted_players_asc[mid].get("base_price", 0.0)) <= max_price:
+            lo = mid + 1
+        else:
+            hi = mid
+    right_idx = lo
+
+    return sorted_players_asc[left_idx:right_idx]
+
+
+def binary_search_bid_slab(current_bid: float) -> float:
+    """
+    Determines the official BCCI bid increment slab using Binary Search
+    over sorted threshold brackets in O(log S) time.
+    """
+    # (upper_exclusive_threshold, increment_amount)
+    slabs = (
+        (10_000_000.0, 1_000_000.0),     # < 1 Cr -> +10L
+        (20_000_000.0, 2_000_000.0),     # 1 Cr - 2 Cr -> +20L
+        (50_000_000.0, 2_500_000.0),     # 2 Cr - 5 Cr -> +25L
+        (100_000_000.0, 5_000_000.0),    # 5 Cr - 10 Cr -> +50L
+    )
+    lo, hi = 0, len(slabs)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if current_bid < slabs[mid][0]:
+            hi = mid
+        else:
+            lo = mid + 1
+    return slabs[lo][1] if lo < len(slabs) else 10_000_000.0

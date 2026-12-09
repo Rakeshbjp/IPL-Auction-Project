@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #060d1b;
+  color: #f8fafc;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.team-bg-csk { background: linear-gradient(135deg, #f9cd05, #d4a800); color: #111827; }
+.team-bg-mi { background: linear-gradient(135deg, #004ba0, #003575); color: #ffffff; }
+.team-bg-rcb { background: linear-gradient(135deg, #ec1c24, #991115); color: #ffffff; }
+.team-bg-kkr { background: linear-gradient(135deg, #3a225d, #251440); color: #f7d54e; }
+.team-bg-rr { background: linear-gradient(135deg, #ea1a85, #b11263); color: #ffffff; }
+.team-bg-srh { background: linear-gradient(135deg, #f26522, #c24b11); color: #ffffff; }
+.team-bg-gt { background: linear-gradient(135deg, #1c283e, #0b1627); color: #d1ab3e; border: 1px solid #d1ab3e; }
+.team-bg-lsg { background: linear-gradient(135deg, #0055a5, #a72056); color: #ffffff; }
+.team-bg-dc { background: linear-gradient(135deg, #004c93, #e41b17); color: #ffffff; }
+.team-bg-pbks { background: linear-gradient(135deg, #dd1f2d, #9d121d); color: #ffffff; }

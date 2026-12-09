@@ -56,26 +56,37 @@ def _get_sort_val(item: Dict[str, Any], key: str) -> float:
 
 def _partition(arr: List[Dict[str, Any]], low: int, high: int, key: str, descending: bool) -> int:
     """
-    Partitions the array around a pivot element.
-    Takes the element at 'high' as pivot.
+    Partitions the array around a median-of-three pivot element to guarantee
+    balanced partitioning even on pre-sorted auction datasets.
     """
+    mid = (low + high) // 2
+    low_val = _get_sort_val(arr[low], key)
+    mid_val = _get_sort_val(arr[mid], key)
+    high_val = _get_sort_val(arr[high], key)
+
+    # Place median of (low, mid, high) at high as the pivot
+    if (low_val <= mid_val <= high_val) or (high_val <= mid_val <= low_val):
+        pivot_idx = mid
+    elif (mid_val <= low_val <= high_val) or (high_val <= low_val <= mid_val):
+        pivot_idx = low
+    else:
+        pivot_idx = high
+
+    arr[pivot_idx], arr[high] = arr[high], arr[pivot_idx]
     pivot_val = _get_sort_val(arr[high], key)
-    i = low - 1  # Index of smaller element boundary
+    i = low - 1
 
     for j in range(low, high):
         curr_val = _get_sort_val(arr[j], key)
 
         if descending:
-            # Greater values move towards the front
             if curr_val >= pivot_val:
                 i += 1
                 arr[i], arr[j] = arr[j], arr[i]
         else:
-            # Smaller values move towards the front
             if curr_val <= pivot_val:
                 i += 1
                 arr[i], arr[j] = arr[j], arr[i]
 
-    # Swap pivot into its correct sorted position
     arr[i + 1], arr[high] = arr[high], arr[i + 1]
     return i + 1

@@ -4,6 +4,8 @@ __pycache__/
 *$py.class
 *.so
 .Python
+.pytest_cache/
+backend/exports/
 
 # Environment variables
 .env
@@ -15,11 +17,19 @@ env/
 ENV/
 .venv/
 
+# Next.js / Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+
 # VS Code / IDE
 .vscode/*
 !.vscode/settings.json
 .idea/
 
-# SQLite databases
+# Local SQLite databases
+*.db
 *.db-journal
 *.sqlite3-journal

@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: ipl-auction-project
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app -c gunicorn.conf.py
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: ENVIRONMENT
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: ipl-auction-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: ipl-auction-redis
+          property: connectionString
+
+  - type: web
+    name: ipl-auction-frontend
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_ORIGIN
+        value: https://ipl-auction-project.onrender.com
+      - key: NEXT_PUBLIC_WS_ORIGIN
+        value: wss://ipl-auction-project.onrender.com
+
+  - type: redis
+    name: ipl-auction-redis
+    plan: free
+    ipAllowList: []

@@ -38,11 +38,24 @@ from app.db.session import AsyncSessionLocal, engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # In TESTING mode (pytest), bootstrap isolated schema automatically;
-    # In Supabase PostgreSQL runtime, Alembic / supabase_upgrade.sql manages tables cleanly without touching live data.
-    if settings.TESTING and not settings.is_postgres:
-        async with engine.begin() as conn:
+    # In TESTING mode, create full isolated test schema.
+    # In Supabase PostgreSQL runtime, auto-create only the new v2.0 tables (checkfirst=True)
+    # without altering existing teams/players/player_stats/auction_bids tables.
+    async with engine.begin() as conn:
+        if settings.TESTING and not settings.is_postgres:
             await conn.run_sync(Base.metadata.create_all)
+        else:
+            new_tables = [
+                Base.metadata.tables[name]
+                for name in ("auction_state", "users", "refresh_tokens")
+            ]
+            await conn.run_sync(
+                lambda sync_conn: Base.metadata.create_all(
+                    sync_conn,
+                    tables=new_tables,
+                    checkfirst=True,
+                )
+            )
 
     async with AsyncSessionLocal() as session:
         await seed_database_if_needed(session)
@@ -105,6 +118,17 @@ def create_app() -> FastAPI:
         return response
 
     # Mount REST v1 & WebSocket routers
+    @app.get("/", tags=["Operations & Health"])
+    async def root_status():
+        return {
+            "service": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "status": "online",
+            "docs": "/api/docs",
+            "health": "/api/v1/health",
+            "websocket": "/ws/v1/auction",
+        }
+
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(players.router, prefix="/api/v1")
     app.include_router(teams.router, prefix="/api/v1")

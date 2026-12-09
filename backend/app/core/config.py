@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     COOKIE_SECURE: bool = False  # Set True behind HTTPS/TLS in production
 
     # CORS Origins (comma-separated or JSON list)
-    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000,https://ipl-auction.local"
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000,https://ipl-auction-project.onrender.com,https://ipl-auction.local"
 
     # Rate Limiting
     RATE_LIMIT_DEFAULT: str = "120/minute"

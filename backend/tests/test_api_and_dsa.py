@@ -162,6 +162,10 @@ def test_dsa_algorithms_suite():
 
 @pytest.mark.asyncio
 async def test_health_and_player_pools(client: AsyncClient):
+    root_res = await client.get("/")
+    assert root_res.status_code == 200
+    assert root_res.json()["status"] == "online"
+
     h = await client.get("/api/v1/health")
     assert h.status_code == 200
     assert h.json()["status"] == "healthy"

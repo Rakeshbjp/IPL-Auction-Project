@@ -19,11 +19,14 @@ export default function PlayerDetailPage() {
   useEffect(() => {
     setUser(getStoredUser());
     if (!playerId) return;
-    auctionApi.getPlayer(playerId).then((p) => {
-      setPlayer(p);
-      setEditRuns(String(p.runs));
-      setEditWkts(String(p.wickets));
-    });
+    auctionApi
+      .getPlayer(playerId)
+      .then((p) => {
+        setPlayer(p);
+        setEditRuns(String(p.runs));
+        setEditWkts(String(p.wickets));
+      })
+      .catch(() => {});
   }, [playerId]);
 
   const handleUpdateStats = async (e: React.FormEvent) => {

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TATA IPL 2026 Auction Simulation & Analytics",
-  description: "Production TATA IPL 2026 Auction Platform powered by Next.js, FastAPI, Supabase PostgreSQL, Redis & Celery",
+  description: "Official TATA IPL 2026 Mega & Mini Auction Simulation, Player Pools, Franchise Strategy & Live Bidding Desk",
 };
 
 export default function RootLayout({

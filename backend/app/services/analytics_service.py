@@ -3,6 +3,7 @@ Data Processing & Visual Analytics Service (Pandas + NumPy + Binary Heap Top-K):
 Produces aggregated Recharts-ready JSON telemetry for the Next.js dashboard.
 """
 
+import operator
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -35,6 +36,12 @@ async def get_analytics_overview(db: AsyncSession) -> Dict[str, Any]:
             "top_value_players": [],
             "numpy_benchmarks": {},
         }
+
+    df["strike_rate"] = pd.to_numeric(df["strike_rate"], errors="coerce").fillna(0.0)
+    df["base_price"] = pd.to_numeric(df["base_price"], errors="coerce").fillna(0.0)
+    df["runs"] = pd.to_numeric(df["runs"], errors="coerce").fillna(0)
+    df["wickets"] = pd.to_numeric(df["wickets"], errors="coerce").fillna(0)
+    df["is_capped"] = pd.to_numeric(df["is_capped"], errors="coerce").fillna(1).astype(int)
 
     # Pandas Aggregation: Role x Capped vs Uncapped
     df["category"] = np.where(df["is_capped"] == 1, "Capped", "Uncapped")
@@ -69,7 +76,7 @@ async def get_analytics_overview(db: AsyncSession) -> Dict[str, Any]:
         ("₹20-40 L", (df["base_price"] < 5_000_000.0)),
     ]
     price_tier_chart = [
-        {"tier": label, "count": np.count_nonzero(mask.to_numpy())}
+        {"tier": label, "count": operator.index(np.count_nonzero(mask.to_numpy()))}
         for label, mask in tier_bins
     ]
 

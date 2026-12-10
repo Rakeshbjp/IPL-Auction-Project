@@ -22,15 +22,19 @@ export default function TeamsPage() {
   const [user, setUser] = useState<UserProfile | null>(null);
 
   const loadDossier = useCallback(async (code: string) => {
-    const res = await auctionApi.getTeamDossier(code);
-    setDossier(res.data);
+    try {
+      const res = await auctionApi.getTeamDossier(code);
+      setDossier(res.data);
+    } catch {
+      // ignore transient dossier fetch error
+    }
   }, []);
 
   useEffect(() => {
     setUser(getStoredUser());
-    Promise.all([auctionApi.getTeams(), auctionApi.getAuctionState()]).then(([tRes, sRes]) => {
-      setTeams(tRes.items);
-      setMode(sRes.mode);
+    Promise.allSettled([auctionApi.getTeams(), auctionApi.getAuctionState()]).then(([tRes, sRes]) => {
+      if (tRes.status === "fulfilled") setTeams(tRes.value.items);
+      if (sRes.status === "fulfilled") setMode(sRes.value.mode);
     });
   }, []);
 
@@ -41,8 +45,12 @@ export default function TeamsPage() {
   }, [selectedCode, loadDossier]);
 
   const handleKnapsack = async () => {
-    const res = await auctionApi.recommendSquadDP(selectedCode, 6);
-    setDpPlan(res.data);
+    try {
+      const res = await auctionApi.recommendSquadDP(selectedCode, 6);
+      setDpPlan(res.data);
+    } catch {
+      setAuditMsg("Unable to generate squad suggestions right now.");
+    }
   };
 
   const handleAuditJob = async () => {
@@ -61,7 +69,7 @@ export default function TeamsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-extrabold text-white">🏆 Franchise Squads, Purse & RTM Hub</h1>
-            <p className="text-xs text-slate-400">0/1 Knapsack Squad Optimizer + Celery Pandas Audit Export</p>
+            <p className="text-xs text-slate-400">Official Franchise Squads, Purse Tracker &amp; Auction Strategy</p>
           </div>
           <Link href="/auction" className="rounded-lg bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950">
             🔨 Enter Live Arena →
@@ -99,11 +107,11 @@ export default function TeamsPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={handleKnapsack} className="rounded-lg bg-sky-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
-                  🧠 Run 0/1 Knapsack DP Recommender
+                  🧠 Suggest Best Squad Picks
                 </button>
                 {user && user.role !== "viewer" && (
                   <button type="button" onClick={handleAuditJob} className="rounded-lg border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-300">
-                    📊 Generate Celery Pandas Audit
+                    📊 Generate Squad Report
                   </button>
                 )}
               </div>
@@ -118,7 +126,7 @@ export default function TeamsPage() {
             {dpPlan && (
               <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
                 <div className="mb-2 text-sm font-bold text-sky-400">
-                  0/1 Knapsack Recommendation — {dpPlan.slots_filled} Players • Est. Cost {formatCurrency(dpPlan.total_estimated_cost)} • Total Impact {dpPlan.total_impact_score}
+                  Recommended Auction Targets — {dpPlan.slots_filled} Players • Est. Cost {formatCurrency(dpPlan.total_estimated_cost)} • Total Impact {dpPlan.total_impact_score}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {dpPlan.recommended_players.map((p) => (

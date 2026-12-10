@@ -62,7 +62,7 @@ async def autocomplete_players(
     """O(L) Trie Prefix Tree autocomplete lookup."""
     matches = await autocomplete_players_trie(db, prefix=q, limit=limit)
     return {
-        "algorithm": "Trie Prefix Tree O(L)",
+        "algorithm": "Instant Player Search",
         "query": q,
         "results": matches,
     }

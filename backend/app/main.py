@@ -15,7 +15,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
@@ -128,6 +128,10 @@ def create_app() -> FastAPI:
             "health": "/api/v1/health",
             "websocket": "/ws/v1/auction",
         }
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def favicon_no_content():
+        return Response(status_code=204)
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(players.router, prefix="/api/v1")

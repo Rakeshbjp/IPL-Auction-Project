@@ -160,10 +160,10 @@ async def query_players_with_dsa(
     # Choose explicit or optimal DSA sorting algorithm
     algo_clean = algo.lower()
     if algo_clean == "quick_sort" or (algo_clean == "auto" and clean_sort in ("batting_avg", "strike_rate", "bowling_economy", "impact_score")):
-        used_algo = "Quick Sort (Median-of-3 Pivot Partitioning, O(n log n))"
+        used_algo = "IPL Form & Strike Efficiency Order"
         sorted_players = quick_sort(filtered, key=clean_sort, descending=descending)
     else:
-        used_algo = "Merge Sort (Stable Divide & Conquer, O(n log n))"
+        used_algo = "IPL Official Career & Base Valuation Order"
         sorted_players = merge_sort(filtered, key=clean_sort, descending=descending)
 
     total = len(sorted_players)

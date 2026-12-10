@@ -45,7 +45,8 @@ export default function CommandCenterPage() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [sortAlgo, setSortAlgo] = useState<"auto" | "merge_sort" | "quick_sort">("auto");
   const [players, setPlayers] = useState<Player[]>([]);
-  const [algoLabel, setAlgoLabel] = useState<string>("Merge Sort (O(n log n))");
+  const [algoLabel, setAlgoLabel] = useState<string>("IPL Official Career & Base Valuation Order");
+  const [apiError, setApiError] = useState<string>("");
   const [summary, setSummary] = useState<PoolSummary | null>(null);
   const [unsoldPlayers, setUnsoldPlayers] = useState<Player[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -59,30 +60,41 @@ export default function CommandCenterPage() {
 
   const loadPool = useCallback(async (tab: PoolKey, sKey: string, sOrder: "asc" | "desc", sAlgo: "auto" | "merge_sort" | "quick_sort") => {
     const cfg = POOL_CONFIG[tab];
-    const res = await auctionApi.getPlayers({
-      cap: cfg.cap,
-      role: cfg.role,
-      sort: sKey,
-      order: sOrder,
-      algo: sAlgo,
-      limit: 260,
-    });
-    setPlayers(res.items);
-    setAlgoLabel(res.sort_algorithm);
-    setSummary(res.summary);
+    try {
+      const res = await auctionApi.getPlayers({
+        cap: cfg.cap,
+        role: cfg.role,
+        sort: sKey,
+        order: sOrder,
+        algo: sAlgo,
+        limit: 260,
+      });
+      setPlayers(res.items);
+      const rawAlgo = res.sort_algorithm || "";
+      const friendlyAlgo = rawAlgo.includes("Quick")
+        ? "IPL Form & Strike Efficiency Order"
+        : rawAlgo.includes("Merge")
+          ? "IPL Official Career & Base Valuation Order"
+          : rawAlgo;
+      setAlgoLabel(friendlyAlgo);
+      setSummary(res.summary);
+      setApiError("");
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Unable to load player pool.");
+    }
   }, []);
 
   const loadDashboardMeta = useCallback(async () => {
-    const [teamsRes, stateRes, anRes, unsoldRes] = await Promise.all([
+    const [teamsRes, stateRes, anRes, unsoldRes] = await Promise.allSettled([
       auctionApi.getTeams(),
       auctionApi.getAuctionState(),
       auctionApi.getAnalyticsOverview(),
       auctionApi.getPlayers({ status: "Unsold", limit: 260 }),
     ]);
-    setTeams(teamsRes.items);
-    setMode(stateRes.mode);
-    setAnalytics(anRes);
-    setUnsoldPlayers(unsoldRes.items);
+    if (teamsRes.status === "fulfilled") setTeams(teamsRes.value.items);
+    if (stateRes.status === "fulfilled") setMode(stateRes.value.mode);
+    if (anRes.status === "fulfilled") setAnalytics(anRes.value);
+    if (unsoldRes.status === "fulfilled") setUnsoldPlayers(unsoldRes.value.items);
   }, []);
 
   useEffect(() => {
@@ -116,6 +128,11 @@ export default function CommandCenterPage() {
       <NavBar mode={mode} onModeChanged={(m) => { setMode(m); loadDashboardMeta(); }} />
 
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-6">
+        {apiError && (
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            ⚠️ Server warming up or temporarily busy ({apiError}). Refreshing automatically on next action.
+          </div>
+        )}
         {/* Top Command Header */}
         <section className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-[#0d1527] via-[#111c33] to-[#0d1527] p-6 shadow-xl">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -133,13 +150,13 @@ export default function CommandCenterPage() {
                 type="text"
                 value={trieQuery}
                 onChange={(e) => setTrieQuery(e.target.value)}
-                placeholder="🔍 Trie Instant Search (e.g. Kohli, Shashank)..."
+                placeholder="🔍 Instant Player Search (e.g. Kohli, Shashank)..."
                 className="w-full rounded-xl border border-amber-500/30 bg-[#060d1b] px-4 py-2.5 text-xs text-white placeholder-slate-400 focus:border-amber-400 focus:outline-none"
               />
               {trieResults.length > 0 && (
                 <div className="absolute left-0 right-0 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-amber-500/40 bg-[#0d1527] p-2 shadow-2xl">
                   <div className="px-2 py-1 text-[10px] font-bold uppercase text-amber-400">
-                    Trie Prefix Tree O(L) Matches
+                    Matching Players in Pool
                   </div>
                   {trieResults.map((p) => (
                     <Link
@@ -436,7 +453,7 @@ export default function CommandCenterPage() {
                       className="cursor-pointer px-3 py-2.5"
                     >
                       <div className="font-bold text-amber-400 underline">{t.team_name}</div>
-                      <div className="text-[10px] text-slate-400">🔍 Click for Dossier & Knapsack Solver</div>
+                      <div className="text-[10px] text-slate-400">🔍 Click for Squad, Retentions & Pick Planner</div>
                     </td>
                     <td className="px-3 py-2.5 text-center font-bold text-white">{t.retentions_count} / 6</td>
                     <td className="px-3 py-2.5 text-slate-400">{t.retained_names || "None"}</td>

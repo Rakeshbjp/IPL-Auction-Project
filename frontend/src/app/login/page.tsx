@@ -6,7 +6,7 @@ import NavBar from "@/components/NavBar";
 import { auctionApi } from "@/lib/api";
 
 const DEMO_ACCOUNTS = [
-  { label: "BCCI Admin", email: "admin@ipl.local", pw: "ipladmin2026", role: "Full CRUD + Reset + Mode" },
+  { label: "BCCI Admin", email: "admin@ipl.local", pw: "ipladmin2026", role: "Full Roster + Reset + Mode" },
   { label: "Auctioneer", email: "auctioneer@ipl.local", pw: "auction2026", role: "Hammer + Nominate + Bid" },
   { label: "CSK Desk", email: "csk@ipl.local", pw: "franchise2026", role: "Bid / RTM / Retain CSK" },
   { label: "MI Desk", email: "mi@ipl.local", pw: "franchise2026", role: "Bid / RTM / Retain MI" },
@@ -40,9 +40,9 @@ export default function LoginPage() {
       <NavBar />
       <main className="mx-auto max-w-2xl px-4 py-12">
         <div className="rounded-2xl border border-amber-500/30 bg-[#0d1527] p-8 shadow-2xl">
-          <h1 className="text-2xl font-extrabold text-white">🔐 Sign In (JWT + RBAC Security)</h1>
+          <h1 className="text-2xl font-extrabold text-white">🔐 Franchise &amp; Host Desk Sign In</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Access tokens + HTTP-only refresh token rotation with Role-Based Access Control.
+            Sign in as BCCI Admin, Auctioneer, Franchise Desk, or Spectator to manage retentions and live bidding.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -78,13 +78,13 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 py-2.5 text-sm font-extrabold text-slate-950 hover:from-amber-400 hover:to-orange-400"
             >
-              {loading ? "Authenticating..." : "Authenticate & Issue JWT Pair"}
+              {loading ? "Signing In..." : "Sign In to Auction Desk"}
             </button>
           </form>
 
           <div className="mt-8 border-t border-white/10 pt-6">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-amber-400">
-              Quick-Fill Role Accounts (Testing RBAC Permissions)
+              Quick-Fill Official Role Accounts
             </h2>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {DEMO_ACCOUNTS.map((acc) => (

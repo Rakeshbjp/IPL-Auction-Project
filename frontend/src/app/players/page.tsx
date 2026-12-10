@@ -27,19 +27,29 @@ export default function PlayersHubPage() {
   const [newCapped, setNewCapped] = useState("1");
 
   const loadPlayers = useCallback(async () => {
-    const res = await auctionApi.getPlayers({
-      cap,
-      role,
-      sort,
-      algo,
-      q: search,
-      min_price: minPrice ? Number(minPrice) * 10_000_000 : undefined,
-      max_price: maxPrice ? Number(maxPrice) * 10_000_000 : undefined,
-      limit: 300,
-    });
-    setPlayers(res.items);
-    setSummary(res.summary);
-    setAlgoLabel(res.sort_algorithm);
+    try {
+      const res = await auctionApi.getPlayers({
+        cap,
+        role,
+        sort,
+        algo,
+        q: search,
+        min_price: minPrice ? Number(minPrice) * 10_000_000 : undefined,
+        max_price: maxPrice ? Number(maxPrice) * 10_000_000 : undefined,
+        limit: 300,
+      });
+      setPlayers(res.items);
+      setSummary(res.summary);
+      const rawAlgo = res.sort_algorithm || "";
+      const friendlyAlgo = rawAlgo.includes("Quick")
+        ? "IPL Form & Strike Efficiency Order"
+        : rawAlgo.includes("Merge")
+          ? "IPL Official Career & Base Valuation Order"
+          : rawAlgo;
+      setAlgoLabel(friendlyAlgo);
+    } catch {
+      // ignore transient fetch errors while typing
+    }
   }, [cap, role, sort, algo, search, minPrice, maxPrice]);
 
   useEffect(() => {
@@ -162,15 +172,15 @@ export default function PlayersHubPage() {
               🌟⚡ Uncapped Bowlers (Wickets ↓)
             </button>
             <button type="button" onClick={() => { setSort("batting_avg"); setAlgo("quick_sort"); }} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200 hover:border-amber-400">
-              🎯 Quick Sort Avg ↓
+              🎯 Highest Batting Average ↓
             </button>
           </div>
 
-          {/* Search & Binary Search Base Price Range */}
+          {/* Search & Base Price Range Filter */}
           <div className="flex flex-wrap gap-2 pt-2">
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by name..." className="flex-1 rounded-lg border border-white/15 bg-[#060d1b] px-3 py-2 text-xs text-white" />
-            <input value={minPrice} onChange={(e) => setMinPrice(e.target.value)} type="number" step="0.1" placeholder="Min Cr (Binary Search)" className="w-40 rounded-lg border border-white/15 bg-[#060d1b] px-3 py-2 text-xs text-white" />
-            <input value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} type="number" step="0.1" placeholder="Max Cr (Binary Search)" className="w-40 rounded-lg border border-white/15 bg-[#060d1b] px-3 py-2 text-xs text-white" />
+            <input value={minPrice} onChange={(e) => setMinPrice(e.target.value)} type="number" step="0.1" placeholder="Min Base Price (Cr)" className="w-40 rounded-lg border border-white/15 bg-[#060d1b] px-3 py-2 text-xs text-white" />
+            <input value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} type="number" step="0.1" placeholder="Max Base Price (Cr)" className="w-40 rounded-lg border border-white/15 bg-[#060d1b] px-3 py-2 text-xs text-white" />
           </div>
         </div>
 

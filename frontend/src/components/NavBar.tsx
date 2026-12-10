@@ -56,7 +56,7 @@ export default function NavBar({
               TATA IPL <span className="text-amber-400">AUCTION 2026</span>
             </div>
             <div className="text-[11px] text-slate-400">
-              Next.js + FastAPI + Supabase PgBouncer + Redis + Celery
+              Official BCCI Mega & Mini Auction Stage
             </div>
           </div>
         </Link>
@@ -185,7 +185,7 @@ export default function NavBar({
               href="/login"
               className="ml-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20"
             >
-              🔐 Sign In (RBAC)
+              🔐 Franchise & Host Sign In
             </Link>
           )}
         </nav>

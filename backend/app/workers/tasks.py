@@ -5,6 +5,7 @@ Background Celery Tasks powered by Pandas & NumPy for heavy ETL & Reporting:
 """
 
 import json
+import operator
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
@@ -48,7 +49,7 @@ def generate_franchise_audit_report(self, team_code: str, squad_players: List[Di
             "avg_signing_price": round(float(np.mean(sold_arr)), 2),
             "avg_runs": round(float(np.mean(runs_arr)), 2),
             "total_wickets": int(np.sum(wkts_arr)),
-            "role_breakdown": {str(k): v for k, v in role_counts.items()},
+            "role_breakdown": {str(k): operator.index(v) for k, v in role_counts.items()},
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
 

@@ -21,10 +21,10 @@ export default function AnalyticsCharts({ analytics }: { analytics: AnalyticsOve
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-white">💰 Franchise Purse Distribution (₹ Crores)</h3>
-            <p className="text-xs text-slate-400">Powered by Pandas + NumPy Analytics Engine</p>
+            <p className="text-xs text-slate-400">Live Franchise Salary Cap & Auction Spend Tracker</p>
           </div>
           <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-400">
-            Recharts Live
+            Live Tracker
           </span>
         </div>
         <div className="h-72 w-full">
@@ -51,7 +51,7 @@ export default function AnalyticsCharts({ analytics }: { analytics: AnalyticsOve
           <div>
             <h3 className="text-base font-bold text-white">📊 Registered Pool Breakdown (Capped vs Uncapped)</h3>
             <p className="text-xs text-slate-400">
-              Mean SR: {analytics.numpy_benchmarks.mean_strike_rate} • P90 SR: {analytics.numpy_benchmarks.p90_strike_rate} • League Base Value: ₹{analytics.numpy_benchmarks.total_league_base_value_cr} Cr
+              Avg Strike Rate: {analytics.numpy_benchmarks.mean_strike_rate} • Top 10% Strike Rate: {analytics.numpy_benchmarks.p90_strike_rate} • League Base Value: ₹{analytics.numpy_benchmarks.total_league_base_value_cr} Cr
             </p>
           </div>
         </div>

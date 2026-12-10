@@ -10,7 +10,7 @@ export default function LiveAuctionPage() {
   const [state, setState] = useState<AuctionState | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [gavelText, setGavelText] = useState("Live WebSocket connected. Ready for bids!");
+  const [gavelText, setGavelText] = useState("Auction podium live. Ready for opening bids!");
   const [rtmChallenge, setRtmChallenge] = useState<{
     player_id: number;
     player_name: string;
@@ -21,12 +21,16 @@ export default function LiveAuctionPage() {
   const [busy, setBusy] = useState(false);
 
   const loadData = useCallback(async () => {
-    const [st, tm] = await Promise.all([
-      auctionApi.getAuctionState(),
-      auctionApi.getTeams(),
-    ]);
-    setState(st);
-    setTeams(tm.items);
+    try {
+      const [st, tm] = await Promise.all([
+        auctionApi.getAuctionState(),
+        auctionApi.getTeams(),
+      ]);
+      setState(st);
+      setTeams(tm.items);
+    } catch {
+      // ignore transient network polling failure
+    }
   }, []);
 
   useEffect(() => {
@@ -151,7 +155,7 @@ export default function LiveAuctionPage() {
           <div>
             <h1 className="text-2xl font-extrabold text-white">🏆 TATA IPL 2026 LIVE AUCTION ARENA</h1>
             <p className="mt-1 text-xs text-slate-400">
-              Real-Time WebSocket + Redis Distributed Bid Locking • Mode:{" "}
+              Live Bidding Room &amp; Franchise Desks • Mode:{" "}
               <span className="font-bold uppercase text-amber-400">
                 {state?.mode === "mini" ? "⚡ Mini Auction (0 RTM)" : "⭐ Mega Auction (RTM Active)"}
               </span>
@@ -259,7 +263,7 @@ export default function LiveAuctionPage() {
               {/* LIFO Bid History Stack */}
               <div className="rounded-xl border border-white/10 bg-[#060d1b] p-3">
                 <div className="mb-2 text-[11px] font-bold uppercase text-slate-400">
-                  📜 Live Bid History Stack (LIFO)
+                  📜 Live Bid Trail (Latest Bids First)
                 </div>
                 {state?.bid_history && state.bid_history.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
@@ -302,7 +306,7 @@ export default function LiveAuctionPage() {
                     onClick={handleSimulate}
                     className="rounded-xl bg-amber-500 px-4 py-3 text-xs font-black text-slate-950"
                   >
-                    ⏩ Fast-Forward Sim
+                    ⏩ Simulate Next Player
                   </button>
                 </div>
               ) : (

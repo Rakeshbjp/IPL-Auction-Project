@@ -91,7 +91,7 @@ export default function TeamDossierModal({
       const res = await auctionApi.recommendSquadDP(teamCode, 6);
       setDpPlan(res.data);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Failed to run DP solver");
+      alert(e instanceof Error ? e.message : "Failed to generate squad strategy");
     } finally {
       setDpLoading(false);
     }
@@ -109,7 +109,7 @@ export default function TeamDossierModal({
               <h2 className="text-xl font-extrabold text-white">
                 {dossier?.team.team_name || "Loading Franchise..."}
               </h2>
-              <p className="text-xs text-slate-400">Official Franchise Dossier, Retentions & 0/1 Knapsack Optimizer</p>
+              <p className="text-xs text-slate-400">Official Franchise Squad, Retentions & Auction Planner</p>
             </div>
           </div>
           <button
@@ -248,7 +248,7 @@ export default function TeamDossierModal({
 
             {/* Retain Player Form */}
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-              <h4 className="text-sm font-bold text-amber-400">⚡ Retain a Player (RBAC Protected)</h4>
+              <h4 className="text-sm font-bold text-amber-400">⚡ Retain a Player (Franchise & Host Control)</h4>
               {!canModifyTeam ? (
                 <p className="mt-1 text-xs text-slate-400">
                   Sign in as Admin, Auctioneer, or {teamCode} Franchise Desk to manage retentions.
@@ -296,10 +296,10 @@ export default function TeamDossierModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm font-bold text-sky-400">
-                    🧠 Optimal Signing Strategy (0/1 Knapsack Dynamic Programming)
+                    🧠 Smart Target Strategy (Best Picks Within Purse)
                   </h4>
                   <p className="text-xs text-slate-400">
-                    Computes the highest-impact 6-player signing plan within remaining purse & overseas cap.
+                    Recommends the strongest 6-player signing plan within remaining purse & overseas quota.
                   </p>
                 </div>
                 <button
@@ -308,7 +308,7 @@ export default function TeamDossierModal({
                   onClick={handleRunKnapsack}
                   className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400"
                 >
-                  {dpLoading ? "Computing..." : "Run Knapsack DP Solver"}
+                  {dpLoading ? "Preparing Strategy..." : "Suggest Target Picks"}
                 </button>
               </div>
               {dpPlan && (

@@ -27,7 +27,7 @@ async def top_value_picks(
     """O(n log k) Binary Min-Heap Top-K Value Steals recommender."""
     items = await get_top_value_picks(db, k=k, max_budget=max_budget)
     return {
-        "algorithm": "Binary Min-Heap Top-K O(n log k)",
+        "algorithm": "Value-Per-Crore Auction Ranking",
         "items": items,
     }
 
@@ -49,8 +49,8 @@ async def trigger_franchise_audit_job(
             combined,
             dossier["team"],
         )
-        return {"task_id": task.id, "status": "queued", "message": "Celery Pandas audit job queued"}
+        return {"task_id": task.id, "status": "queued", "message": "Franchise squad audit report queued"}
     except Exception:
         # Execute directly in-process if Redis/Celery worker isn't running locally
         result = generate_franchise_audit_report(team_code.upper(), combined, dossier["team"])
-        return {"task_id": "inline-sync", "status": "completed", "message": "Audit report generated directly", "result": result}
+        return {"task_id": "inline-sync", "status": "completed", "message": "Squad audit report generated", "result": result}
